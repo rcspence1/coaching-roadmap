@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Nutrition Coaching Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --background: #0a0e1a;
+    --surface: #131825;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-border: rgba(255, 255, 255, 0.07);
+    --foreground: #f0f0f5;
+    --muted: rgba(255, 255, 255, 0.45);
+    --accent: #4ade80;
+    --accent-glow: rgba(74, 222, 128, 0.15);
+    --yellow: #facc15;
+    --purple: #c084fc;
+    --pink: #f472b6;
+    --orange: #fb923c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(74, 222, 128, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(192, 132, 252, 0.04) 0%, transparent 50%);
+  }
+
+  .canvas {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 32px 100px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 72px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), #86efac);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding-left: 48px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 8px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--accent) 0%,
+      var(--yellow) 33%,
+      var(--orange) 66%,
+      var(--purple) 100%
+    );
+    opacity: 0.2;
+    border-radius: 2px;
+  }
+
+  /* Phase */
+  .phase {
+    position: relative;
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .phase.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Phase dots */
+  .phase-dot {
+    position: absolute;
+    left: -41px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  .phase-ring {
+    position: absolute;
+    left: -45px;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse 2.5s infinite;
+  }
+
+  .phase[data-color="green"] .phase-dot { background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+  .phase[data-color="green"] .phase-ring { background: var(--accent); }
+  .phase[data-color="yellow"] .phase-dot { background: var(--yellow); box-shadow: 0 0 12px rgba(250, 204, 21, 0.2); }
+  .phase[data-color="yellow"] .phase-ring { background: var(--yellow); }
+  .phase[data-color="orange"] .phase-dot { background: var(--orange); box-shadow: 0 0 12px rgba(251, 146, 60, 0.2); }
+  .phase[data-color="orange"] .phase-ring { background: var(--orange); }
+  .phase[data-color="purple"] .phase-dot { background: var(--purple); box-shadow: 0 0 12px rgba(192, 132, 252, 0.2); }
+  .phase[data-color="purple"] .phase-ring { background: var(--purple); }
+
+  /* Phase header */
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .phase-name {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .phase[data-color="green"] .phase-name { color: var(--accent); }
+  .phase[data-color="yellow"] .phase-name { color: var(--yellow); }
+  .phase[data-color="orange"] .phase-name { color: var(--orange); }
+  .phase[data-color="purple"] .phase-name { color: var(--purple); }
+
+  .phase-weeks {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.05);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* Quote */
+  .phase-quote {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    padding-left: 14px;
+    border-left: 2px solid rgba(255,255,255,0.08);
+    font-style: italic;
+    max-width: 600px;
+  }
+
+  /* Nodes */
+  .nodes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .node {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.7);
+    transition: all 0.25s ease;
+  }
+
+  .node:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .node-icon {
+    margin-right: 6px;
+  }
+
+  /* Connector */
+  .connector {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.12);
+    text-align: center;
+    padding: 8px 0;
+    margin-left: 48px;
+    opacity: 0;
+    transition: all 0.6s ease;
+  }
+
+  .connector.visible {
+    opacity: 1;
+  }
+
+  /* Bottom sections */
+  .bottom-section {
+    margin-top: 56px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+  }
+
+  .bottom-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .throughout {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 28px 32px;
+    text-align: center;
+  }
+
+  .throughout h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .throughout-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .throughout-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 400;
+  }
+
+  .throughout-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* The point */
+  .the-point {
+    margin-top: 24px;
+    background: rgba(74, 222, 128, 0.03);
+    border: 1px solid rgba(74, 222, 128, 0.08);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .the-point h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .the-point p {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0; transform: scale(2.2); }
+    100% { opacity: 0; transform: scale(2.2); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .canvas { padding: 40px 20px 60px; }
+    .header h1 { font-size: 24px; }
+    .timeline { padding-left: 36px; }
+    .timeline::before { left: 10px; }
+    .phase-dot { left: -30px; width: 12px; height: 12px; }
+    .phase-ring { left: -34px; width: 20px; height: 20px; }
+    .nodes { grid-template-columns: 1fr; }
+    .phase-name { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+
+  <div class="header">
+    <h1>Your Nutrition Coaching Roadmap</h1>
+    <p>Jack & Carly - building a relationship with food that works in real life</p>
+  </div>
+
+  <div class="timeline">
+
+    <div class="phase" data-color="green">
+      <div class="phase-ring"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-header">
+        <span class="phase-name">Awareness</span>
+        <span class="phase-weeks">Weeks 1-2</span>
+      </div>
+      <div class="phase-quote">"Sometimes we think we know what we're doing - but the automatic behaviour is running under the radar, subconsciously. We need to become aware again."</div>
+      <div class="nodes">
+        <div class="node"><span class="node-icon">📸</span> Photo everything you eat - every meal, every snack, with timestamps. No judgement, just data.</div>
+        <div class="node"><span class="node-icon">⏰</span> Track when you eat, not just what. Timing patterns reveal more than calories ever will.</div>
+        <div class="node"><span class="node-icon">🔬</span> Understanding food as fuel - your brain, gut, immune system, inflammation, and energy all start with what you eat.</div>
+        <div class="node"><span class="node-icon">🧬</span> The BioPsychoSocial model - biological hunger, psychological habits, social pressures. Awareness of all three = agency over all three.</div>
+        <div class="node"><span class="node-icon">💊</span> Log all supplementation - what you're taking, when, and what you're missing.</div>
+        <div class="node"><span class="node-icon">📱</span> Download the accountability apps - onboarding walkthrough on first call.</div>
+        <div class="node"><span class="node-icon">🎯</span> First coaching call - set your baseline goals, physique targets, and what "success" actually looks like for you.</div>
+        <div class="node"><span class="node-icon">🔍</span> Identify the blind spots - things sabotaging your day that you've stopped noticing.</div>
+      </div>
+    </div>
+
+    <div class="connector">- now we can see the full picture -</div>
+
+    <div class="phase" data-color="yellow">
+      <div class="phase-ring"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-header">
+        <span class="phase-name">Structure</span>
+        <span class="phase-weeks">Weeks 3-6</span>
+      </div>
+      <div class="phase-quote">"What is your lifestyle, what does your workday actually look like? These are the times problems come in. We build eating patterns around your real life."</div>
+      <div class="nodes">
+        <div class="node"><span class="node-icon">🗺️</span> Map your real schedule - work, gym, downtime. Find where nutrition falls apart and fix the gaps.</div>
+        <div class="node"><span class="node-icon">🥘</span> The 90/10 rule - 90% whole, nutrient-dense meals. 10% life flexibility. No guilt, no restriction, just consistency.</div>
+        <div class="node"><span class="node-icon">📋</span> Build 6-9 go-to meals - breakfast, lunch, dinner options you actually enjoy that hit your targets every time.</div>
+        <div class="node"><span class="node-icon">🥑</span> Nutrient maxing - prioritise quality proteins, vegetables, fruits, healthy fats, and nature's enhancers.</div>
+        <div class="node"><span class="node-icon">🧪</span> Experiment phase - try different meals, different timing, different fuel. What works for you?</div>
+        <div class="node"><span class="node-icon">💊</span> Supplementation refined based on what Phase 1 data showed.</div>
+        <div class="node"><span class="node-icon">📞</span> Bi-weekly coaching calls - review your data, educate on the why, adjust the plan.</div>
+        <div class="node"><span class="node-icon">💧</span> Hydration protocol - 2.5-3.5L daily, morning electrolytes, using thirst and urine colour as feedback.</div>
+      </div>
+    </div>
+
+    <div class="connector">- patterns forming, habits building -</div>
+
+    <div class="phase" data-color="orange">
+      <div class="phase-ring"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-header">
+        <span class="phase-name">Optimise</span>
+        <span class="phase-weeks">Weeks 7-10</span>
+      </div>
+      <div class="phase-quote">"Food is fuel. Once you understand your relationship with it - the habits, the patterns, the psychology - everything changes."</div>
+      <div class="nodes">
+        <div class="node"><span class="node-icon">⚡</span> Fine-tune macros based on your actual results - not a generic calculator, your data.</div>
+        <div class="node"><span class="node-icon">📖</span> Your recipe bank is building - meals you enjoy that consistently hit your targets.</div>
+        <div class="node"><span class="node-icon">🧠</span> Deeper education - understanding ultra-processed foods, reading food labels, spotting "healthwashed" marketing.</div>
+        <div class="node"><span class="node-icon">🌿</span> Food as medicine - the link between nutrition and inflammation, stress, gut health, and mental clarity.</div>
+        <div class="node"><span class="node-icon">🔄</span> Accountability patterns becoming automatic - less spoon-feeding, more self-awareness.</div>
+        <div class="node"><span class="node-icon">📞</span> Coaching calls shift - less "what did you eat", more planning, strategy, mindset.</div>
+      </div>
+    </div>
+
+    <div class="connector">- the data speaks for itself -</div>
+
+    <div class="phase" data-color="purple">
+      <div class="phase-ring"></div>
+      <div class="phase-dot"></div>
+      <div class="phase-header">
+        <span class="phase-name">Your Blueprint</span>
+        <span class="phase-weeks">Weeks 11+</span>
+      </div>
+      <div class="phase-quote">"2+ months of your data. We now know exactly what worked - the habits, the food, what was good, what was bad, what was easy to prep, what got you results."</div>
+      <div class="nodes">
+        <div class="node"><span class="node-icon">🏆</span> Your personalised nutrition profile - built from real evidence, not guesswork.</div>
+        <div class="node"><span class="node-icon">📊</span> Clear picture: best meals, optimal timing, what fuelled your best days, what to avoid.</div>
+        <div class="node"><span class="node-icon">🔑</span> The 5 Nutrition Anchors locked in - food is fuel, protein is your anchor, nutrient max for rewards, 90/10 as lifestyle, BioPsychoSocial awareness.</div>
+        <div class="node"><span class="node-icon">🚀</span> Autopilot mode - habits established, awareness sharp, patterns running on their own.</div>
+        <div class="node"><span class="node-icon">📞</span> Coaching evolves to maintenance, growth, and levelling up - not fixing basics.</div>
+        <div class="node"><span class="node-icon">🗂️</span> Your blueprint is yours forever - the education, the data, the patterns. This knowledge doesn't expire.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-section throughout">
+    <h3>Running Throughout</h3>
+    <div class="throughout-items">
+      <div class="throughout-item"><div class="throughout-dot"></div> Bi-weekly coaching calls</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Daily accountability via app</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Nutrition education</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Supplement tracking</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Hydration protocol</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Meal photo logging</div>
+      <div class="throughout-item"><div class="throughout-dot"></div> Ongoing support</div>
+    </div>
+  </div>
+
+  <div class="bottom-section the-point">
+    <h3>The Real Point</h3>
+    <p>This isn't a diet plan. There's an education piece running through every phase - building a real relationship with food and patterns that are long-lasting and will never be lost. Because of how we record everything, we get a really clear understanding of exactly how your results were born. What worked, what didn't, and why. That knowledge is yours forever.</p>
+  </div>
+
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.phase, .connector, .bottom-section').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('.phase').forEach(phase => {
+    const po = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.node').forEach((node, i) => {
+            node.style.opacity = '0';
+            node.style.transform = 'translateY(12px)';
+            node.style.transition = `all 0.4s ease ${i * 0.08 + 0.2}s`;
+            setTimeout(() => {
+              node.style.opacity = '1';
+              node.style.transform = 'translateY(0)';
+            }, 50);
+          });
+        }
+      });
+    }, { threshold: 0.1 });
+    po.observe(phase);
+  });
+</script>
+
+</body>
+</html>
